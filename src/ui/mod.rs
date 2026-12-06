@@ -1,0 +1,12 @@
+pub mod charts;
+pub mod gramps_features;
+pub mod inspector;
+pub mod lists;
+pub mod more_features;
+pub mod onboarding;
+pub mod places;
+pub mod publish;
+pub mod reports;
+pub mod tree;
+pub mod widgets;
+pub mod workspace;

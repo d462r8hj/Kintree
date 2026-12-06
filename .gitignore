@@ -1,0 +1,5 @@
+/target
+/dist
+/dist-mac
+/node_modules
+.DS_Store

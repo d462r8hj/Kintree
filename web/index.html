@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <title>Kintree – Stammbaum</title>
+  <meta name="description" content="Kintree: Stammbaum-App mit interaktivem Baum, kompatibel zu Gramps und Gramps Web (Gramps XML, GEDCOM).">
+  <meta name="theme-color" content="#ecEff4">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Kintree">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icon.svg">
+  <style>
+    html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #ffffff;
+      font-family: -apple-system, "system-ui", "SF Pro", "Helvetica Neue", Helvetica, Arial, sans-serif; color: rgba(0,0,0,.88); }
+    canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; outline: none; touch-action: none; }
+    #loading { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; background: #f5f6f8; }
+    #loading img { width: 84px; height: 84px; border-radius: 19px; box-shadow: 0 6px 20px rgba(0,0,0,.15); }
+    #loading .bar { width: 160px; height: 4px; border-radius: 2px; background: rgba(0,0,0,.08); overflow: hidden; }
+    #loading .bar::after { content: ""; display: block; width: 40%; height: 100%; background: #007aff; border-radius: 2px; animation: slide 1.1s ease-in-out infinite; }
+    #loading p { font-size: 13px; color: rgba(0,0,0,.56); margin: 0; }
+    .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+    @keyframes slide { 0% { transform: translateX(-100%); } 100% { transform: translateX(260%); } }
+  </style>
+</head>
+<body>
+  <header class="sr-only"><nav aria-label="Bereiche"><ul><li>Bearbeiten</li><li>Diagramme</li><li>Ansichten</li><li>Berichte</li><li>Listen</li><li>Teilen</li></ul></nav></header>
+  <main aria-label="Kintree – Stammbaum">
+    <h1 class="sr-only">Kintree – Stammbaum</h1>
+    <canvas id="kintree_canvas" aria-label="Interaktiver Stammbaum"></canvas>
+  </main>
+  <footer class="sr-only">Kintree – kompatibel mit Gramps und Gramps Web (Gramps XML, GEDCOM).</footer>
+  <div id="loading">
+    <img src="icon.svg" alt="">
+    <div class="bar"></div>
+    <p>Kintree wird geladen …</p>
+    <noscript><p>Bitte JavaScript aktivieren.</p></noscript>
+  </div>
+  <script type="module">
+    import init from "./kintree.js";
+    init().catch((e) => {
+      console.error(e);
+      document.querySelector("#loading p").textContent = "Die App konnte nicht starten. Bitte einen aktuellen Browser mit WebAssembly und WebGL verwenden.";
+    });
+  </script>
+</body>
+</html>

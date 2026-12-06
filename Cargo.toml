@@ -1,0 +1,52 @@
+[package]
+name = "kintree"
+version = "0.1.0"
+edition = "2021"
+description = "Kintree – open-source genealogy app (egui) compatible with Gramps, Gramps Web and GEDCOM"
+license = "MIT"
+repository = "https://github.com/d462r8hj/Kintree"
+readme = "README.md"
+keywords = ["genealogy", "family-tree", "gramps", "gedcom", "egui"]
+categories = ["gui"]
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[[bin]]
+name = "kintree"
+path = "src/main.rs"
+
+[dependencies]
+eframe = { version = "0.38", default-features = false, features = ["default_fonts", "glow", "persistence"] }
+egui = "0.38"
+egui-phosphor = "0.15"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+flate2 = { version = "1", default-features = false, features = ["rust_backend"] }
+web-time = "1"
+ehttp = { version = "0.8", features = ["json"] }
+log = "0.4"
+
+[target.'cfg(not(target_arch = "wasm32"))'.dependencies]
+sys-locale = "0.3"
+rfd = "0.18"
+env_logger = "0.11"
+
+[target.'cfg(target_arch = "wasm32")'.dependencies]
+wasm-bindgen = "0.2"
+wasm-bindgen-futures = "0.4"
+js-sys = "0.3"
+web-sys = { version = "0.3", features = ["Window", "Document", "HtmlCanvasElement", "HtmlElement", "HtmlInputElement", "HtmlAnchorElement", "Blob", "BlobPropertyBag", "Url", "FileList", "File", "FileReader", "Element", "Storage", "Location", "CssStyleDeclaration", "CanvasRenderingContext2d", "ImageData", "PointerEvent", "MouseEvent", "WheelEvent", "KeyboardEvent", "ClipboardEvent", "DataTransfer", "Event", "EventTarget", "Navigator", "Clipboard", "Performance", "Node"] }
+
+[target.'cfg(target_os = "android")'.dependencies]
+eframe = { version = "0.38", default-features = false, features = ["default_fonts", "glow", "persistence", "android-native-activity"] }
+
+[target.'cfg(target_os = "macos")'.dependencies]
+muda = "0.22.2"
+
+[profile.release]
+opt-level = 2
+lto = "thin"
+
+[profile.dev.package."*"]
+opt-level = 2

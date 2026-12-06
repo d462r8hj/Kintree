@@ -1,0 +1,10 @@
+{
+  "name": "Kintree – Stammbaum",
+  "short_name": "Kintree",
+  "lang": "de",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#f5f6f8",
+  "theme_color": "#ecEff4",
+  "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}
