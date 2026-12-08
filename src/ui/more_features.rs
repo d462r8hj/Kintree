@@ -612,11 +612,11 @@ mod tests {
         let mut app = crate::KintreeApp::new_with(&ctx, None);
         app.load_sample();
         let thomas = app.db.people.values().find(|p| p.name.first == "Thomas").unwrap().handle.clone();
-        let n = app.narrative(&thomas);
+        // German is checked explicitly: the app picks the system language, which is English on CI.
+        let (n, site) = crate::i18n::with_lang(crate::i18n::Lang::De, || (app.narrative(&thomas), app.website_html(true)));
         let text: String = n.iter().map(|l| l.1.clone()).collect::<Vec<_>>().join(" ");
         assert!(text.contains("Thomas Brandt wurde am 21. April 1978 in Hamburg"), "{text}");
         assert!(text.contains("Peter Brandt und Renate Vogel"), "{text}");
-        let site = app.website_html(true);
         assert!(site.contains("Familiennamen"));
         assert!(site.contains("Lebend"));
         let en = crate::i18n::with_lang(crate::i18n::Lang::En, || app.narrative(&thomas));

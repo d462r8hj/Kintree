@@ -13,6 +13,11 @@ The interface is available in **English** and **German** (switch on the overview
 |---|---|---|
 | ![Overview](docs/overview.png) | ![Fan chart](docs/fan-chart.png) | ![Kinship report](docs/kinship-report.png) |
 
+## Download
+
+An early Windows build (ZIP with `Kintree.exe`, unsigned) is attached to the
+[GitHub releases](https://github.com/d462r8hj/Kintree/releases).
+
 ## Features
 
 - **Interactive tree** in 2D or 3D with generation plates, pan & zoom, relatives in one click
@@ -35,7 +40,7 @@ The interface is available in **English** and **German** (switch on the overview
 | Platform | Command | Result |
 |---|---|---|
 | macOS (Apple Silicon + Intel) | `npm run build:mac` | `dist-mac/Kintree.app`, `dist-mac/Kintree.dmg` |
-| Windows | `cargo build --release` (on Windows) | `target/release/kintree.exe` |
+| Windows | `powershell -ExecutionPolicy Bypass -File build-windows.ps1` (on Windows) | `dist-windows/Kintree-<version>-windows-x64.zip` |
 | Linux | `cargo build --release` (on Linux) | `target/release/kintree` |
 | Web / mobile browsers | `npm run build:web` | `dist/` (static files) |
 | Android | `cargo apk build --release --lib` (Android NDK) | APK |
