@@ -59,8 +59,7 @@ pub fn export_bytes(db: &Database, kind: &str, exclude_private: bool, protect_li
 }
 
 /// Replace a file safely: keep the previous version as `<name>~`, write a temporary
-/// file and rename it over the original.
-#[cfg(not(target_arch = "wasm32"))]
+/// file and rename it over the original. (On the web there is no file system; the call then fails.)
 pub fn write_replacing(path: &std::path::Path, bytes: &[u8]) -> std::io::Result<()> {
     let with_suffix = |suffix: &str| {
         let mut p = path.as_os_str().to_owned();
