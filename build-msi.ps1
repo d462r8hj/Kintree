@@ -1,26 +1,22 @@
-# Builds dist-windows\Kintree-<version>-windows-x64.msi (all-users installer, Program Files).
+# Builds dist-windows\Kintree-<version>-windows-x64.msi (all-users installer of the native WinUI app, Program Files).
 # Needs the WiX Toolset 5:  dotnet tool install --global wix --version 5.0.2
 #                           wix extension add -g WixToolset.UI.wixext/5.0.2
 # usage: powershell -ExecutionPolicy Bypass -File build-msi.ps1 [version]   (version = x.y.z, numeric)
-param([string]$Version = "0.1.0", [string]$Wix = "wix")
+param([string]$Version = "0.2.0", [string]$Wix = "wix")
 $ErrorActionPreference = "Stop"
 $Root = $PSScriptRoot
 $Out = Join-Path $Root "dist-windows"
 $Stage = Join-Path $Out "msi-source"
 
-# 1. program (same build as the ZIP)
-Push-Location $Root
-$env:RUSTFLAGS = "-C target-feature=+crt-static"   # runs without the VC++ runtime installed
-cargo build --release
-$code = $LASTEXITCODE
-$env:RUSTFLAGS = $null
-Pop-Location
-if ($code -ne 0) { throw "cargo build failed ($code)" }
+# 1. program: the native WinUI app with the core DLL (windows\build.ps1 -Publish)
+& powershell -NoProfile -ExecutionPolicy Bypass -File "$Root\windows\build.ps1" -Publish
+if ($LASTEXITCODE -ne 0) { throw "windows\build.ps1 failed ($LASTEXITCODE)" }
+$Publish = Join-Path $Root "target\winui-publish\win-x64"
 
 Remove-Item -Recurse -Force $Stage -ErrorAction SilentlyContinue
 New-Item -ItemType Directory -Force $Stage | Out-Null
-Copy-Item "$Root\target\release\kintree.exe" "$Stage\Kintree.exe"
-Copy-Item "$Root\LICENSE", "$Root\assets\Inter-LICENSE.txt" $Stage
+Copy-Item "$Publish\*" $Stage -Recurse
+Copy-Item "$Root\LICENSE" $Stage
 
 # 2. license text as RTF for the installer's license page
 function ConvertTo-Rtf([string]$Text) {
@@ -35,7 +31,7 @@ function ConvertTo-Rtf([string]$Text) {
     [void]$sb.Append('}')
     $sb.ToString()
 }
-$Rtf = Join-Path $Stage "license.rtf"
+$Rtf = Join-Path $env:TEMP "kintree-license.rtf"
 [IO.File]::WriteAllText($Rtf, (ConvertTo-Rtf ([IO.File]::ReadAllText("$Root\LICENSE"))), [Text.Encoding]::ASCII)
 
 # 3. MSI
@@ -45,6 +41,7 @@ Remove-Item $Msi -ErrorAction SilentlyContinue
     -d Version=$Version -d SourceDir=$Stage -d LicenseRtf=$Rtf -o $Msi
 if ($LASTEXITCODE -ne 0) { throw "wix build failed ($LASTEXITCODE)" }
 Remove-Item -Recurse -Force $Stage
+Remove-Item $Rtf
 
 $hash = (Get-FileHash $Msi -Algorithm SHA256).Hash.ToLower()
 "$hash  $(Split-Path $Msi -Leaf)" | Set-Content "$Out\SHA256SUMS-$Version-msi.txt" -Encoding ascii

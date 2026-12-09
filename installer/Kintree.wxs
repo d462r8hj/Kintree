@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- Kintree MSI (WiX 5): installs for all users into Program Files, adds a Start menu entry
-     and an "Apps > Installed apps" entry; newer versions replace older ones (major upgrade). -->
+<!-- Kintree MSI (WiX 5): the native Windows app (WinUI 3, windows/Kintree) for all users in Program Files,
+     with a Start menu entry and an "Apps > Installed apps" entry with icon; newer versions replace older
+     ones (major upgrade, also the earlier egui-based 0.1.x). -->
 <Wix xmlns="http://wixtoolset.org/schemas/v4/wxs" xmlns:ui="http://wixtoolset.org/schemas/v4/wxs/ui">
   <Package Name="Kintree" Manufacturer="Kintree contributors" Version="$(Version)"
            UpgradeCode="0816B1A0-4C31-4CD1-8B00-B5A51E9FF159" Scope="perMachine" Language="1033">
@@ -9,6 +10,8 @@
 
     <Property Id="ARPURLINFOABOUT" Value="https://github.com/d462r8hj/Kintree" />
     <Property Id="ARPHELPLINK" Value="https://github.com/d462r8hj/Kintree/issues" />
+    <Icon Id="KintreeIcon" SourceFile="$(SourceDir)\Assets\app.ico" />
+    <Property Id="ARPPRODUCTICON" Value="KintreeIcon" />
     <WixVariable Id="WixUILicenseRtf" Value="$(LicenseRtf)" />
     <ui:WixUI Id="WixUI_InstallDir" InstallDirectory="INSTALLFOLDER" />
 
@@ -30,17 +33,22 @@
         <Component Id="LicenseMit" Bitness="always64">
           <File Source="$(SourceDir)\LICENSE" />
         </Component>
-        <Component Id="LicenseInter" Bitness="always64">
-          <File Source="$(SourceDir)\Inter-LICENSE.txt" />
-        </Component>
       </Directory>
     </StandardDirectory>
+
+    <!-- all other files of the published app (Windows App SDK, .NET, kintree_core.dll, texts, icons) -->
+    <ComponentGroup Id="AppFiles" Directory="INSTALLFOLDER">
+      <Files Include="$(SourceDir)\**">
+        <Exclude Files="$(SourceDir)\Kintree.exe" />
+        <Exclude Files="$(SourceDir)\LICENSE" />
+      </Files>
+    </ComponentGroup>
 
     <Feature Id="Main" Title="Kintree" Level="1">
       <ComponentRef Id="KintreeExe" />
       <ComponentRef Id="StartMenuShortcut" />
       <ComponentRef Id="LicenseMit" />
-      <ComponentRef Id="LicenseInter" />
+      <ComponentGroupRef Id="AppFiles" />
     </Feature>
   </Package>
 </Wix>

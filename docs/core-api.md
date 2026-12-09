@@ -48,11 +48,12 @@ A **date** reply has `date` (the model value), `display`, `edit` (text for an in
 | `header_update` | `header` | `info` |
 | `set_home` | `handle` | – |
 | `person` | `handle` | `{summary, person, father, mother, parent_family, siblings, families[{handle, rel_type, rel_label, spouse, children, events}], events, notes, associations, tags}` |
-| `person_add` | `first`, `surname`, `gender`; optional `relative_of` + `kind` (`father`, `mother`, `partner`, `child`, `sibling`) | like `person` |
+| `person_add` | `first`, `surname`, `gender`; optional `relative_of` + `kind` (`father`, `mother`, `partner`, `child`, `sibling`), or `family` (new child of that family) | like `person` |
 | `pedigree` | `handle`, `generations` (default 4) | `{nodes: [summary + n (Ahnentafel number), generation]}` |
 | `descendants` | `handle`, `generations` (default 3) | summary with nested `families[{handle, spouse, children}]` |
 | `relationship` | `a`, `b` | `{text, path: [summary]}` |
 | `event_add` | `owner` (person or family), `type`, `date` (free text), `place` (title, created if new) or `place_handle` | event |
+| `event` | `handle` | event (with `date`, `place_title`, `symbol`, `participants`, `object`) |
 | `event_remove` | `person`, `event` | – |
 | `date_parse` | `text` | date |
 | `place_find_or_add` | `title` | place handle |
@@ -69,7 +70,7 @@ A **date** reply has `date` (the model value), `display`, `edit` (text for an in
 | `apply_estimates` | `handles` (optional subset) | number applied |
 | `reorder_ids`, `sort_events` | – | – |
 
-Event types carry a neutral `types::event_symbol` name (`star`, `drop`, `cross`, `flower`, `heart`,
+Events in replies carry `symbol`, a neutral name from `types::event_symbol` (`star`, `drop`, `cross`, `flower`, `heart`,
 `heart-break`, `briefcase`, `house`, `graduation`, `airplane`, `shield`, `list`, `calendar`) that each
 front end maps to its own icon set.
 

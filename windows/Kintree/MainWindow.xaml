@@ -1,0 +1,56 @@
+<Window
+    x:Class="Kintree.MainWindow"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    Title="Kintree">
+    <Window.SystemBackdrop>
+        <MicaBackdrop />
+    </Window.SystemBackdrop>
+
+    <Grid x:Name="Root" AllowDrop="True" DragOver="Root_DragOver" Drop="Root_Drop">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <!-- title bar: icon, app name, document name -->
+        <Grid x:Name="AppTitleBar" Height="32">
+            <StackPanel Orientation="Horizontal" Margin="12,0,0,0" Spacing="8" VerticalAlignment="Center">
+                <Image Source="Assets/logo.png" Width="16" Height="16" />
+                <TextBlock x:Name="TitleText" Text="Kintree" Style="{StaticResource CaptionTextBlockStyle}" VerticalAlignment="Center" />
+            </StackPanel>
+        </Grid>
+
+        <!-- menu bar and search -->
+        <Grid Grid.Row="1" Padding="4,0,12,4" ColumnSpacing="12">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <MenuBar x:Name="Menu" />
+            <AutoSuggestBox x:Name="Search" Grid.Column="1" Width="300" QueryIcon="Find" VerticalAlignment="Center"
+                            TextChanged="Search_TextChanged" SuggestionChosen="Search_SuggestionChosen" QuerySubmitted="Search_QuerySubmitted" />
+        </Grid>
+
+        <NavigationView x:Name="Nav" Grid.Row="2" PaneDisplayMode="Auto" IsBackButtonVisible="Collapsed"
+                        IsSettingsVisible="True" OpenPaneLength="240" CompactPaneLength="48"
+                        SelectionChanged="Nav_SelectionChanged">
+            <ContentControl x:Name="Host" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" IsTabStop="False" />
+        </NavigationView>
+
+        <!-- welcome page while no tree is open -->
+        <Grid x:Name="Welcome" Grid.Row="2" Visibility="Collapsed" Background="{ThemeResource SolidBackgroundFillColorBaseBrush}" />
+
+        <!-- short messages at the bottom -->
+        <Border x:Name="ToastBar" Grid.Row="2" Visibility="Collapsed" VerticalAlignment="Bottom" HorizontalAlignment="Center"
+                Margin="0,0,0,24" Padding="16,10" CornerRadius="8" MaxWidth="640"
+                Background="{ThemeResource SolidBackgroundFillColorQuarternaryBrush}"
+                BorderBrush="{ThemeResource SurfaceStrokeColorDefaultBrush}" BorderThickness="1">
+            <StackPanel Orientation="Horizontal" Spacing="10">
+                <FontIcon x:Name="ToastIcon" FontSize="16" VerticalAlignment="Center" />
+                <TextBlock x:Name="ToastText" TextWrapping="Wrap" VerticalAlignment="Center" />
+            </StackPanel>
+        </Border>
+    </Grid>
+</Window>
