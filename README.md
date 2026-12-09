@@ -53,10 +53,17 @@ iOS is not officially supported by eframe yet; on iPhone and iPad use the web ve
 
 Browsers without WebGL fall back to a built-in CPU renderer.
 
+## Structure
+
+- `core/` – crate `kintree-core`: data model, Gramps XML / `.gpkg` / GEDCOM, dates, relationship terms,
+  clean-up tools. No user interface. Native front ends use its JSON interface (`kt_call`, see
+  [docs/core-api.md](docs/core-api.md) and `core/include/kintree.h`).
+- `src/` – the egui app (all platforms and the web) on top of the core.
+
 ## Tests
 
 ```sh
-cargo test
+cargo test --workspace
 KINTREE_TEST_GRAMPS=path/to/file.gramps KINTREE_TEST_GED=path/to/file.ged cargo test --test real_files
 ```
 
@@ -65,7 +72,7 @@ merging, clean-up, the onboarding and report texts.
 
 ## Translations
 
-German texts are the keys; English translations live in `src/i18n_en.rs`. Missing entries fall back to German.
+German texts are the keys; English translations live in `core/src/i18n_en.rs`. Missing entries fall back to German.
 Contributions for more languages are welcome.
 
 ## License

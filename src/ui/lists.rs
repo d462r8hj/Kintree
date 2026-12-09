@@ -284,7 +284,7 @@ impl KintreeApp {
             .into_iter()
             .map(|e| Row {
                 handle: e.handle.clone(),
-                icon: (types::event_icon(&e.etype), GREEN),
+                icon: (crate::theme::event_icon(&e.etype), GREEN),
                 cells: vec![
                     types::event_label(&e.etype),
                     e.date.display(),

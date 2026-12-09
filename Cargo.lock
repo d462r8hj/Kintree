@@ -1458,6 +1458,7 @@ dependencies = [
  "env_logger",
  "flate2",
  "js-sys",
+ "kintree-core",
  "log",
  "muda",
  "rfd",
@@ -1466,6 +1467,18 @@ dependencies = [
  "sys-locale",
  "wasm-bindgen",
  "wasm-bindgen-futures",
+ "web-sys",
+ "web-time",
+]
+
+[[package]]
+name = "kintree-core"
+version = "0.1.0"
+dependencies = [
+ "flate2",
+ "serde",
+ "serde_json",
+ "sys-locale",
  "web-sys",
  "web-time",
 ]

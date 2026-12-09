@@ -193,3 +193,23 @@ pub fn install(ctx: &egui::Context) {
         v.widgets.open = v.widgets.active;
     });
 }
+
+/// Phosphor icon for an event type (see `types::event_symbol`).
+pub fn event_icon(t: &str) -> &'static str {
+    use egui_phosphor::regular as i;
+    match crate::types::event_symbol(t) {
+        "star" => i::STAR,
+        "drop" => i::DROP,
+        "cross" => i::CROSS,
+        "flower" => i::FLOWER_LOTUS,
+        "heart" => i::HEART,
+        "heart-break" => i::HEART_BREAK,
+        "briefcase" => i::BRIEFCASE,
+        "house" => i::HOUSE,
+        "graduation" => i::GRADUATION_CAP,
+        "airplane" => i::AIRPLANE_TILT,
+        "shield" => i::SHIELD,
+        "list" => i::LIST_NUMBERS,
+        _ => i::CALENDAR_BLANK,
+    }
+}

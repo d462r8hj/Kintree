@@ -18,21 +18,8 @@ pub fn take_picked() -> Option<std::path::PathBuf> {
     PICKED.lock().unwrap().take()
 }
 
-/// Replace a file safely: keep the previous version as `<name>~`, write a temporary
-/// file and rename it over the original.
-pub fn write_replacing(path: &std::path::Path, bytes: &[u8]) -> std::io::Result<()> {
-    let with_suffix = |suffix: &str| {
-        let mut p = path.as_os_str().to_owned();
-        p.push(suffix);
-        std::path::PathBuf::from(p)
-    };
-    if path.exists() {
-        std::fs::copy(path, with_suffix("~"))?;
-    }
-    let tmp = with_suffix(".tmp");
-    std::fs::write(&tmp, bytes)?;
-    std::fs::rename(&tmp, path)
-}
+#[cfg(not(target_arch = "wasm32"))]
+pub use crate::io::write_replacing;
 
 /// Whether file dialogs are available on this platform.
 pub fn has_file_dialogs() -> bool {

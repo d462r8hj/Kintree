@@ -3,24 +3,17 @@
 
 #![allow(deprecated)]
 
+// UI-free parts live in the kintree-core crate (core/); re-exported so crate::model etc. keep working.
+pub use kintree_core::{date, gedcom, gramps_xml, i18n, i18n_en, io, model, sample, tf, tools, types, xmlmini};
+
 pub mod app;
-pub mod date;
-pub mod gedcom;
-pub mod gramps_xml;
 pub mod grampsweb;
-pub mod i18n;
-pub mod i18n_en;
 #[cfg(target_os = "macos")]
 mod mac_menu;
-pub mod model;
 pub mod platform;
-pub mod sample;
 pub mod software;
 pub mod theme;
-pub mod tools;
-pub mod types;
 pub mod ui;
-pub mod xmlmini;
 
 pub use app::KintreeApp;
 
