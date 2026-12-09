@@ -15,7 +15,7 @@ The interface is available in **English** and **German** (switch on the overview
 
 ## Download
 
-An early Windows build (ZIP with `Kintree.exe`, unsigned) is attached to the
+An early Windows build (MSI installer or ZIP with `Kintree.exe`, unsigned) is attached to the
 [GitHub releases](https://github.com/d462r8hj/Kintree/releases).
 
 ## Features
@@ -41,6 +41,7 @@ An early Windows build (ZIP with `Kintree.exe`, unsigned) is attached to the
 |---|---|---|
 | macOS (Apple Silicon + Intel) | `npm run build:mac` | `dist-mac/Kintree.app`, `dist-mac/Kintree.dmg` |
 | Windows | `powershell -ExecutionPolicy Bypass -File build-windows.ps1` (on Windows) | `dist-windows/Kintree-<version>-windows-x64.zip` |
+| Windows installer | `powershell -ExecutionPolicy Bypass -File build-msi.ps1` (needs [WiX 5](https://wixtoolset.org)) | `dist-windows/Kintree-<version>-windows-x64.msi` |
 | Linux | `cargo build --release` (on Linux) | `target/release/kintree` |
 | Web / mobile browsers | `npm run build:web` | `dist/` (static files) |
 | Android | `cargo apk build --release --lib` (Android NDK) | APK |

@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Kintree MSI (WiX 5): installs for all users into Program Files, adds a Start menu entry
+     and an "Apps > Installed apps" entry; newer versions replace older ones (major upgrade). -->
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs" xmlns:ui="http://wixtoolset.org/schemas/v4/wxs/ui">
+  <Package Name="Kintree" Manufacturer="Kintree contributors" Version="$(Version)"
+           UpgradeCode="0816B1A0-4C31-4CD1-8B00-B5A51E9FF159" Scope="perMachine" Language="1033">
+    <MajorUpgrade DowngradeErrorMessage="A newer version of Kintree is already installed." />
+    <MediaTemplate EmbedCab="yes" />
+
+    <Property Id="ARPURLINFOABOUT" Value="https://github.com/d462r8hj/Kintree" />
+    <Property Id="ARPHELPLINK" Value="https://github.com/d462r8hj/Kintree/issues" />
+    <WixVariable Id="WixUILicenseRtf" Value="$(LicenseRtf)" />
+    <ui:WixUI Id="WixUI_InstallDir" InstallDirectory="INSTALLFOLDER" />
+
+    <StandardDirectory Id="ProgramMenuFolder">
+      <Directory Id="StartMenuDir" Name="Kintree">
+        <Component Id="StartMenuShortcut" Guid="*" Bitness="always64">
+          <Shortcut Id="StartMenuShortcutLink" Name="Kintree" Target="[#KintreeExeFile]" WorkingDirectory="INSTALLFOLDER" />
+          <RemoveFolder Id="RemoveStartMenuDir" On="uninstall" />
+          <RegistryValue Root="HKCU" Key="Software\Kintree" Name="StartMenuShortcut" Type="integer" Value="1" KeyPath="yes" />
+        </Component>
+      </Directory>
+    </StandardDirectory>
+
+    <StandardDirectory Id="ProgramFiles64Folder">
+      <Directory Id="INSTALLFOLDER" Name="Kintree">
+        <Component Id="KintreeExe" Bitness="always64">
+          <File Id="KintreeExeFile" Source="$(SourceDir)\Kintree.exe" KeyPath="yes" />
+        </Component>
+        <Component Id="LicenseMit" Bitness="always64">
+          <File Source="$(SourceDir)\LICENSE" />
+        </Component>
+        <Component Id="LicenseInter" Bitness="always64">
+          <File Source="$(SourceDir)\Inter-LICENSE.txt" />
+        </Component>
+      </Directory>
+    </StandardDirectory>
+
+    <Feature Id="Main" Title="Kintree" Level="1">
+      <ComponentRef Id="KintreeExe" />
+      <ComponentRef Id="StartMenuShortcut" />
+      <ComponentRef Id="LicenseMit" />
+      <ComponentRef Id="LicenseInter" />
+    </Feature>
+  </Package>
+</Wix>
