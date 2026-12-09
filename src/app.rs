@@ -469,10 +469,6 @@ impl KintreeApp {
             app.tree.iso = t;
         }
         app.reset_focus();
-        #[cfg(target_arch = "wasm32")]
-        if let Some(hash) = web_sys::window().and_then(|w| w.location().hash().ok()) {
-            app.apply_route(&hash);
-        }
         app
     }
 
@@ -1525,7 +1521,6 @@ impl KintreeApp {
         for (name, bytes) in files {
             self.load_bytes(&name, &bytes);
         }
-        #[cfg(not(target_arch = "wasm32"))]
         {
             let dropped = ctx.input(|i| i.raw.dropped_files.first().map(|f| f.path().to_path_buf()));
             if let Some(path) = dropped {

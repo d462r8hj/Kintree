@@ -1,4 +1,4 @@
-//! File open/save for desktop (native dialogs) and web (file input + download).
+//! File open/save with native dialogs.
 //! Results of opening arrive asynchronously through an `Inbox`.
 
 use std::sync::{Arc, Mutex};
@@ -10,10 +10,8 @@ pub fn new_inbox() -> Inbox {
 }
 
 /// Path chosen in the native open dialog, waiting to be loaded.
-#[cfg(not(target_arch = "wasm32"))]
 static PICKED: Mutex<Option<std::path::PathBuf>> = Mutex::new(None);
 
-#[cfg(not(target_arch = "wasm32"))]
 pub fn take_picked() -> Option<std::path::PathBuf> {
     PICKED.lock().unwrap().take()
 }
@@ -37,7 +35,6 @@ pub fn write_replacing(path: &std::path::Path, bytes: &[u8]) -> std::io::Result<
 /// Whether file dialogs are available on this platform.
 pub fn has_file_dialogs() -> bool {
     cfg!(any(
-        target_arch = "wasm32",
         target_os = "windows",
         target_os = "macos",
         target_os = "linux"
@@ -59,12 +56,7 @@ pub fn open_file(inbox: Inbox, ctx: egui::Context) {
             ctx.request_repaint();
         }
     }
-    #[cfg(target_arch = "wasm32")]
-    {
-        web::open_file(inbox, ctx);
-    }
     #[cfg(not(any(
-        target_arch = "wasm32",
         target_os = "windows",
         target_os = "macos",
         target_os = "linux"
@@ -74,7 +66,7 @@ pub fn open_file(inbox: Inbox, ctx: egui::Context) {
     }
 }
 
-/// Save bytes; on desktop with a save dialog, on the web as a download.
+/// Save bytes with a save dialog.
 /// Returns a user-facing message and, on desktop, the chosen path.
 pub fn save_file(
     suggested_name: &str,
@@ -98,13 +90,7 @@ pub fn save_file(
         std::fs::write(&path, bytes).map_err(|e| crate::tf!("Konnte nicht schreiben: {}", e))?;
         Ok((format!("Gesichert: {}", path.display()), Some(path)))
     }
-    #[cfg(target_arch = "wasm32")]
-    {
-        web::download(suggested_name, &bytes)?;
-        Ok((format!("Heruntergeladen: {suggested_name}"), None))
-    }
     #[cfg(not(any(
-        target_arch = "wasm32",
         target_os = "windows",
         target_os = "macos",
         target_os = "linux"
@@ -112,73 +98,6 @@ pub fn save_file(
     {
         let _ = (suggested_name, bytes);
         Err("Auf diesem Gerät bitte über Gramps Web synchronisieren.".into())
-    }
-}
-
-#[cfg(target_arch = "wasm32")]
-mod web {
-    use super::Inbox;
-    use wasm_bindgen::prelude::*;
-    use wasm_bindgen::JsCast;
-
-    pub fn open_file(inbox: Inbox, ctx: egui::Context) {
-        let Some(doc) = web_sys::window().and_then(|w| w.document()) else {
-            return;
-        };
-        let Ok(el) = doc.create_element("input") else {
-            return;
-        };
-        let input: web_sys::HtmlInputElement = el.unchecked_into();
-        input.set_type("file");
-        input.set_accept(".gramps,.gpkg,.ged,.gedcom,.xml");
-        let input2 = input.clone();
-        let onchange = Closure::<dyn FnMut()>::new(move || {
-            let Some(files) = input2.files() else { return };
-            let Some(file) = files.get(0) else { return };
-            let name = file.name();
-            let Ok(reader) = web_sys::FileReader::new() else {
-                return;
-            };
-            let reader2 = reader.clone();
-            let inbox = inbox.clone();
-            let ctx = ctx.clone();
-            let onload = Closure::<dyn FnMut()>::new(move || {
-                if let Ok(buf) = reader2.result() {
-                    let arr = js_sys::Uint8Array::new(&buf);
-                    inbox.lock().unwrap().push((name.clone(), arr.to_vec()));
-                    ctx.request_repaint();
-                }
-            });
-            reader.set_onload(Some(onload.as_ref().unchecked_ref()));
-            onload.forget();
-            let _ = reader.read_as_array_buffer(&file);
-        });
-        input.set_onchange(Some(onchange.as_ref().unchecked_ref()));
-        onchange.forget();
-        input.click();
-    }
-
-    pub fn download(name: &str, bytes: &[u8]) -> Result<(), String> {
-        let win = web_sys::window().ok_or("kein Fenster")?;
-        let doc = win.document().ok_or("kein Dokument")?;
-        let arr = js_sys::Uint8Array::from(bytes);
-        let parts = js_sys::Array::new();
-        parts.push(&arr.buffer());
-        let opts = web_sys::BlobPropertyBag::new();
-        opts.set_type("application/octet-stream");
-        let blob = web_sys::Blob::new_with_buffer_source_sequence_and_options(&parts, &opts)
-            .map_err(|_| "Blob fehlgeschlagen")?;
-        let url =
-            web_sys::Url::create_object_url_with_blob(&blob).map_err(|_| "URL fehlgeschlagen")?;
-        let a: web_sys::HtmlAnchorElement = doc
-            .create_element("a")
-            .map_err(|_| "a fehlgeschlagen")?
-            .unchecked_into();
-        a.set_href(&url);
-        a.set_download(name);
-        a.click();
-        let _ = web_sys::Url::revoke_object_url(&url);
-        Ok(())
     }
 }
 

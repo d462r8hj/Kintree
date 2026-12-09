@@ -1,7 +1,7 @@
 # Kintree
 
 **Kintree** is a free, open-source genealogy app written in Rust with [egui](https://github.com/emilk/egui).
-It has a native macOS look and runs on macOS, Windows, Linux, in the browser (WebAssembly) and on Android.
+It has a native macOS look and runs natively on macOS, Windows, Linux and Android.
 Kintree reads and writes the formats of [Gramps](https://gramps-project.org) and
 [Gramps Web](https://www.grampsweb.org): **Gramps XML (`.gramps`)**, **Gramps packages (`.gpkg`)** and **GEDCOM 5.5.1 (`.ged`)**.
 
@@ -39,19 +39,15 @@ An early Windows build (MSI installer or ZIP with `Kintree.exe`, unsigned) is at
 
 | Platform | Command | Result |
 |---|---|---|
-| macOS (Apple Silicon + Intel) | `npm run build:mac` | `dist-mac/Kintree.app`, `dist-mac/Kintree.dmg` |
+| macOS (Apple Silicon + Intel) | `bash build-mac.sh` | `dist-mac/Kintree.app`, `dist-mac/Kintree.dmg` |
 | Windows | `powershell -ExecutionPolicy Bypass -File build-windows.ps1` (on Windows) | `dist-windows/Kintree-<version>-windows-x64.zip` |
 | Windows installer | `powershell -ExecutionPolicy Bypass -File build-msi.ps1` (needs [WiX 5](https://wixtoolset.org)) | `dist-windows/Kintree-<version>-windows-x64.msi` |
 | Linux | `cargo build --release` (on Linux) | `target/release/kintree` |
-| Web / mobile browsers | `npm run build:web` | `dist/` (static files) |
 | Android | `cargo apk build --release --lib` (Android NDK) | APK |
 
-Requirements: a recent stable Rust toolchain. The web build additionally needs the
-`wasm32-unknown-unknown` target and `wasm-bindgen-cli` (installed automatically by `build-web.sh`).
+Requirements: a recent stable Rust toolchain.
 On Linux you need the usual windowing libraries (`libxkbcommon`, `libgtk-3`, `libwayland`, `libxcb`).
-iOS is not officially supported by eframe yet; on iPhone and iPad use the web version.
-
-Browsers without WebGL fall back to a built-in CPU renderer.
+iOS is not officially supported by eframe yet.
 
 ## Tests
 
@@ -78,7 +74,7 @@ Bundled third-party assets: the [Inter](https://rsms.me/inter/) font (SIL Open F
 
 ## Deutsch
 
-Kintree ist eine freie Stammbaum-App in Rust mit Mac-Optik. Sie läuft auf macOS, Windows, Linux, im Browser und auf
+Kintree ist eine freie Stammbaum-App in Rust mit Mac-Optik. Sie läuft auf macOS, Windows, Linux und
 Android und versteht die Formate von Gramps und Gramps Web (Gramps XML, Gramps-Paket, GEDCOM). Die Oberfläche gibt es
-auf Deutsch und Englisch. Bauen: `npm run build:mac` für die Mac-App, `npm run build:web` für die Web-Version,
+auf Deutsch und Englisch. Bauen: `bash build-mac.sh` für die Mac-App,
 `cargo build --release` auf Windows und Linux.

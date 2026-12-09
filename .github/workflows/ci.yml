@@ -22,15 +22,3 @@ jobs:
             target/release/kintree
             target/release/kintree.exe
           if-no-files-found: ignore
-  web:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: dtolnay/rust-toolchain@stable
-        with:
-          targets: wasm32-unknown-unknown
-      - run: bash ./build-web.sh
-      - uses: actions/upload-artifact@v4
-        with:
-          name: kintree-web
-          path: dist

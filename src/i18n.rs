@@ -44,25 +44,16 @@ pub fn is_en() -> bool {
     lang() == Lang::En
 }
 
-/// Language of the operating system / browser (German if it starts with "de").
+/// Language of the operating system (German if it starts with "de").
 pub fn system_lang() -> Lang {
-    #[cfg(target_arch = "wasm32")]
-    {
-        let l = web_sys::window().and_then(|w| w.navigator().language()).unwrap_or_default();
-        return if l.to_lowercase().starts_with("de") { Lang::De } else { Lang::En };
-    }
-    #[cfg(not(target_arch = "wasm32"))]
-    {
-        let l = sys_locale().or_else(|| std::env::var("LANG").ok()).unwrap_or_default();
-        if l.to_lowercase().starts_with("de") {
-            Lang::De
-        } else {
-            Lang::En
-        }
+    let l = sys_locale().or_else(|| std::env::var("LANG").ok()).unwrap_or_default();
+    if l.to_lowercase().starts_with("de") {
+        Lang::De
+    } else {
+        Lang::En
     }
 }
 
-#[cfg(not(target_arch = "wasm32"))]
 fn sys_locale() -> Option<String> {
     sys_locale::get_locale()
 }
