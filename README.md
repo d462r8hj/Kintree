@@ -40,8 +40,9 @@ An early Windows build (MSI installer or ZIP with `Kintree.exe`, unsigned) is at
 | Platform | Command | Result |
 |---|---|---|
 | macOS (Apple Silicon + Intel) | `npm run build:mac` | `dist-mac/Kintree.app`, `dist-mac/Kintree.dmg` |
-| Windows | `powershell -ExecutionPolicy Bypass -File build-windows.ps1` (on Windows) | `dist-windows/Kintree-<version>-windows-x64.zip` |
-| Windows installer | `powershell -ExecutionPolicy Bypass -File build-msi.ps1` (needs [WiX 5](https://wixtoolset.org)) | `dist-windows/Kintree-<version>-windows-x64.msi` |
+| Windows (egui, portable) | `powershell -ExecutionPolicy Bypass -File build-windows.ps1` (on Windows) | `dist-windows/Kintree-<version>-windows-x64.zip` |
+| Windows (native, WinUI 3) | `powershell -ExecutionPolicy Bypass -File windows\build.ps1` (see [windows/README.md](windows/README.md)) | `windows/Kintree/bin/…/Kintree.exe` |
+| Windows installer | `powershell -ExecutionPolicy Bypass -File build-msi.ps1` (needs [WiX 5](https://wixtoolset.org)) | `dist-windows/Kintree-<version>-windows-x64.msi` (native app) |
 | Linux | `cargo build --release` (on Linux) | `target/release/kintree` |
 | Web / mobile browsers | `npm run build:web` | `dist/` (static files) |
 | Android | `cargo apk build --release --lib` (Android NDK) | APK |
@@ -59,6 +60,7 @@ Browsers without WebGL fall back to a built-in CPU renderer.
   clean-up tools. No user interface. Native front ends use its JSON interface (`kt_call`, see
   [docs/core-api.md](docs/core-api.md) and `core/include/kintree.h`).
 - `src/` – the egui app (all platforms and the web) on top of the core.
+- `windows/` – native Windows app (WinUI 3) on the core; the MSI installs this one.
 
 ## Tests
 

@@ -159,6 +159,7 @@ fn event_value(db: &Database, h: &Handle, role: &str) -> Value {
             "id": e.id,
             "type": e.etype,
             "label": types::event_label(&e.etype),
+            "symbol": types::event_symbol(&e.etype),
             "role": role,
             "date": date_value(&e.date),
             "place": e.place,
@@ -593,14 +594,22 @@ fn dispatch(s: &mut Session, cmd: &str, req: &Value) -> R {
         "person" => person_detail(&s.db, arg(req, "handle")?),
         "person_add" => {
             s.snapshot();
-            let h = match opt(req, "relative_of") {
-                Some(of) => {
+            let h = match (opt(req, "family"), opt(req, "relative_of")) {
+                (Some(fam), _) => {
+                    // new child of this family, with the father's surname
+                    let f = s.db.families.get(fam).cloned().ok_or_else(|| format!("unknown family '{fam}'"))?;
+                    let sur = f.father.as_ref().and_then(|h| s.db.people.get(h)).map(|p| p.name.surname()).unwrap_or_default();
+                    let n = s.db.add_person("", &sur, Gender::Unknown);
+                    s.db.add_child(&fam.to_string(), &n);
+                    n
+                }
+                (None, Some(of)) => {
                     let kind = opt(req, "kind").unwrap_or("child");
                     s.db.add_relative(&of.to_string(), kind).ok_or_else(|| format!("unknown person '{of}'"))?
                 }
-                None => s.db.add_person(opt(req, "first").unwrap_or(""), opt(req, "surname").unwrap_or(""), parse_gender(opt(req, "gender"))),
+                (None, None) => s.db.add_person(opt(req, "first").unwrap_or(""), opt(req, "surname").unwrap_or(""), parse_gender(opt(req, "gender"))),
             };
-            if opt(req, "relative_of").is_some() {
+            if opt(req, "relative_of").is_some() || opt(req, "family").is_some() {
                 let p = s.db.people.get_mut(&h).unwrap();
                 if let Some(first) = opt(req, "first") {
                     p.name.first = first.to_string();
@@ -651,6 +660,13 @@ fn dispatch(s: &mut Session, cmd: &str, req: &Value) -> R {
             } else {
                 s.db.add_family_event(&owner, etype, date, place)
             };
+            Ok(event_value(&s.db, &h, ""))
+        }
+        "event" => {
+            let h = arg(req, "handle")?.to_string();
+            if !s.db.events.contains_key(&h) {
+                return Err(format!("unknown event '{h}'"));
+            }
             Ok(event_value(&s.db, &h, ""))
         }
         "event_remove" => {
