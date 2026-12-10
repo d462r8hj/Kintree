@@ -1457,6 +1457,7 @@ dependencies = [
  "ehttp",
  "env_logger",
  "flate2",
+ "kintree-core",
  "log",
  "muda",
  "objc2 0.5.3",
@@ -1468,6 +1469,17 @@ dependencies = [
  "sys-locale",
  "web-time",
  "winit",
+]
+
+[[package]]
+name = "kintree-core"
+version = "0.1.0"
+dependencies = [
+ "flate2",
+ "serde",
+ "serde_json",
+ "sys-locale",
+ "web-time",
 ]
 
 [[package]]

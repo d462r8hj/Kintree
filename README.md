@@ -40,8 +40,9 @@ An early Windows build (MSI installer or ZIP with `Kintree.exe`, unsigned) is at
 | Platform | Command | Result |
 |---|---|---|
 | macOS (Apple Silicon + Intel) | `bash build-mac.sh` | `dist-mac/Kintree.app`, `dist-mac/Kintree.dmg` |
-| Windows | `powershell -ExecutionPolicy Bypass -File build-windows.ps1` (on Windows) | `dist-windows/Kintree-<version>-windows-x64.zip` |
-| Windows installer | `powershell -ExecutionPolicy Bypass -File build-msi.ps1` (needs [WiX 5](https://wixtoolset.org)) | `dist-windows/Kintree-<version>-windows-x64.msi` |
+| Windows (egui, portable) | `powershell -ExecutionPolicy Bypass -File build-windows.ps1` (on Windows) | `dist-windows/Kintree-<version>-windows-x64.zip` |
+| Windows (native, WinUI 3) | `powershell -ExecutionPolicy Bypass -File windows\build.ps1` (see [windows/README.md](windows/README.md)) | `windows/Kintree/bin/…/Kintree.exe` |
+| Windows installer | `powershell -ExecutionPolicy Bypass -File build-msi.ps1` (needs [WiX 5](https://wixtoolset.org)) | `dist-windows/Kintree-<version>-windows-x64.msi` (native app) |
 | Linux | `cargo build --release` (on Linux) | `target/release/kintree` |
 | Android | `cargo apk build --release --lib` (Android NDK) | APK |
 
@@ -49,10 +50,18 @@ Requirements: a recent stable Rust toolchain.
 On Linux you need the usual windowing libraries (`libxkbcommon`, `libgtk-3`, `libwayland`, `libxcb`).
 iOS is not officially supported by eframe yet.
 
+## Structure
+
+- `core/` – crate `kintree-core`: data model, Gramps XML / `.gpkg` / GEDCOM, dates, relationship terms,
+  clean-up tools. No user interface. Native front ends use its JSON interface (`kt_call`, see
+  [docs/core-api.md](docs/core-api.md) and `core/include/kintree.h`).
+- `src/` – the egui app (macOS, Linux, Android, portable Windows build) on top of the core.
+- `windows/` – native Windows app (WinUI 3) on the core; the MSI installs this one.
+
 ## Tests
 
 ```sh
-cargo test
+cargo test --workspace
 KINTREE_TEST_GRAMPS=path/to/file.gramps KINTREE_TEST_GED=path/to/file.ged cargo test --test real_files
 ```
 
@@ -61,7 +70,7 @@ merging, clean-up, the onboarding and report texts.
 
 ## Translations
 
-German texts are the keys; English translations live in `src/i18n_en.rs`. Missing entries fall back to German.
+German texts are the keys; English translations live in `core/src/i18n_en.rs`. Missing entries fall back to German.
 Contributions for more languages are welcome.
 
 ## License

@@ -65,23 +65,23 @@ pub fn event_from_gedcom(tag: &str) -> Option<&'static str> {
     EVENT_TYPES.iter().find(|e| e.2 == tag).map(|e| e.0)
 }
 
-/// Symbol shown in lists and the inspector.
-pub fn event_icon(t: &str) -> &'static str {
-    use egui_phosphor::regular as i;
+/// Neutral symbol name for an event type; each front end maps it to its own icon set
+/// (egui: Phosphor, WinUI: Segoe Fluent Icons, macOS: SF Symbols).
+pub fn event_symbol(t: &str) -> &'static str {
     match t {
-        "Birth" => i::STAR,
-        "Baptism" | "Christening" => i::DROP,
-        "Death" => i::CROSS,
-        "Burial" | "Cremation" => i::FLOWER_LOTUS,
-        "Marriage" | "Engagement" | "Alternate Marriage" => i::HEART,
-        "Divorce" | "Annulment" | "Divorce Filing" => i::HEART_BREAK,
-        "Occupation" => i::BRIEFCASE,
-        "Residence" => i::HOUSE,
-        "Education" | "Graduation" | "Degree" => i::GRADUATION_CAP,
-        "Emigration" | "Immigration" | "Naturalization" => i::AIRPLANE_TILT,
-        "Military Service" => i::SHIELD,
-        "Census" => i::LIST_NUMBERS,
-        _ => i::CALENDAR_BLANK,
+        "Birth" => "star",
+        "Baptism" | "Christening" => "drop",
+        "Death" => "cross",
+        "Burial" | "Cremation" => "flower",
+        "Marriage" | "Engagement" | "Alternate Marriage" => "heart",
+        "Divorce" | "Annulment" | "Divorce Filing" => "heart-break",
+        "Occupation" => "briefcase",
+        "Residence" => "house",
+        "Education" | "Graduation" | "Degree" => "graduation",
+        "Emigration" | "Immigration" | "Naturalization" => "airplane",
+        "Military Service" => "shield",
+        "Census" => "list",
+        _ => "calendar",
     }
 }
 

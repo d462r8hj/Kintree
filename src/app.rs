@@ -7,7 +7,7 @@ use crate::platform::{self, Inbox};
 use crate::theme::{self, *};
 use crate::ui::tree::TreeState;
 use crate::ui::widgets;
-use crate::{gedcom, gramps_xml, sample};
+use crate::{gramps_xml, sample};
 use egui::{
     pos2, vec2, Align, Align2, Color32, CornerRadius, Frame, Layout, Margin, RichText, Sense,
     Stroke, Ui,
@@ -676,133 +676,11 @@ impl KintreeApp {
 
     /// Add a new relative of `of`: kind = "father" | "mother" | "partner" | "child" | "sibling".
     pub fn add_relative(&mut self, of: &Handle, kind: &str) {
-        let Some(p) = self.db.people.get(of).cloned() else {
+        if !self.db.people.contains_key(of) {
             return;
-        };
+        }
         self.snapshot();
-        let sur = p.name.surname();
-        let new = match kind {
-            "father" => {
-                let n = self.db.add_person("", &sur, Gender::Male);
-                let fam = match self.db.main_parent_family(of) {
-                    Some(f) => f,
-                    None => {
-                        let f = self.db.add_family(None, None);
-                        self.db.add_child(&f, of);
-                        f
-                    }
-                };
-                if let Some(old) = self.db.families.get(&fam).and_then(|f| f.father.clone()) {
-                    // already has a father: create separate family
-                    let _ = old;
-                    let f2 = self.db.add_family(Some(n.clone()), None);
-                    self.db.add_child(&f2, of);
-                } else {
-                    self.db.families.get_mut(&fam).unwrap().father = Some(n.clone());
-                    self.db.people.get_mut(&n).unwrap().parent_in.push(fam);
-                }
-                n
-            }
-            "mother" => {
-                let n = self.db.add_person("", "", Gender::Female);
-                let fam = match self.db.main_parent_family(of) {
-                    Some(f) => f,
-                    None => {
-                        let f = self.db.add_family(None, None);
-                        self.db.add_child(&f, of);
-                        f
-                    }
-                };
-                if self
-                    .db
-                    .families
-                    .get(&fam)
-                    .and_then(|f| f.mother.clone())
-                    .is_some()
-                {
-                    let f2 = self.db.add_family(None, Some(n.clone()));
-                    self.db.add_child(&f2, of);
-                } else {
-                    self.db.families.get_mut(&fam).unwrap().mother = Some(n.clone());
-                    self.db.people.get_mut(&n).unwrap().parent_in.push(fam);
-                }
-                n
-            }
-            "partner" => {
-                let g = match p.gender {
-                    Gender::Male => Gender::Female,
-                    Gender::Female => Gender::Male,
-                    Gender::Unknown => Gender::Unknown,
-                };
-                let n = self.db.add_person("", "", g);
-                // fill an existing family without partner first
-                let free = p
-                    .parent_in
-                    .iter()
-                    .find(|f| {
-                        self.db
-                            .families
-                            .get(*f)
-                            .map(|fam| self.db.spouse_in(fam, of).is_none())
-                            .unwrap_or(false)
-                    })
-                    .cloned();
-                if let Some(f) = free {
-                    let fam = self.db.families.get_mut(&f).unwrap();
-                    if fam.father.is_none() && fam.mother.as_ref() == Some(of) {
-                        fam.father = Some(n.clone());
-                    } else {
-                        fam.mother = Some(n.clone());
-                    }
-                    self.db.people.get_mut(&n).unwrap().parent_in.push(f);
-                } else if p.gender == Gender::Female {
-                    self.db.add_family(Some(n.clone()), Some(of.clone()));
-                } else {
-                    self.db.add_family(Some(of.clone()), Some(n.clone()));
-                }
-                n
-            }
-            "child" => {
-                let child_sur = if p.gender == Gender::Male || p.gender == Gender::Unknown {
-                    sur.clone()
-                } else {
-                    p.parent_in
-                        .first()
-                        .and_then(|f| self.db.families.get(f))
-                        .and_then(|f| f.father.clone())
-                        .and_then(|h| self.db.people.get(&h))
-                        .map(|f| f.name.surname())
-                        .unwrap_or(sur.clone())
-                };
-                let n = self.db.add_person("", &child_sur, Gender::Unknown);
-                let fam = match p.parent_in.first() {
-                    Some(f) => f.clone(),
-                    None => {
-                        if p.gender == Gender::Female {
-                            self.db.add_family(None, Some(of.clone()))
-                        } else {
-                            self.db.add_family(Some(of.clone()), None)
-                        }
-                    }
-                };
-                self.db.add_child(&fam, &n);
-                n
-            }
-            _ => {
-                // sibling
-                let n = self.db.add_person("", &sur, Gender::Unknown);
-                let fam = match self.db.main_parent_family(of) {
-                    Some(f) => f,
-                    None => {
-                        let f = self.db.add_family(None, None);
-                        self.db.add_child(&f, of);
-                        f
-                    }
-                };
-                self.db.add_child(&fam, &n);
-                n
-            }
-        };
+        let Some(new) = self.db.add_relative(of, kind) else { return };
         self.select_person(&new);
         self.inspector_tab = 0;
         self.show_inspector = true;
@@ -824,19 +702,7 @@ impl KintreeApp {
     // ---------------- files ----------------
 
     pub fn load_bytes(&mut self, name: &str, bytes: &[u8]) -> bool {
-        let lower = name.to_lowercase();
-        let is_ged = lower.ends_with(".ged")
-            || lower.ends_with(".gedcom")
-            || bytes.starts_with(b"0 HEAD")
-            || bytes.starts_with(b"\xef\xbb\xbf0 HEAD");
-        let res = if lower.ends_with(".gpkg") {
-            gramps_xml::import_gpkg(bytes)
-        } else if is_ged {
-            gedcom::import_bytes(bytes)
-        } else {
-            gramps_xml::import_bytes(bytes)
-        };
-        match res {
+        match crate::io::import_any(name, bytes) {
             Ok(db) => {
                 self.undo.push(std::mem::replace(&mut self.db, db));
                 self.redo.clear();
@@ -941,20 +807,9 @@ impl KintreeApp {
         } else {
             self.file_name.replace(['/', '\\', ':'], "_")
         };
-        let filtered;
-        let db = if self.exp_private || self.exp_living {
-            filtered = crate::tools::filtered_copy(&self.db, self.exp_private, self.exp_living);
-            &filtered
-        } else {
-            &self.db
-        };
-        let (name, bytes) = match kind {
-            "ged" => (format!("{base}.ged"), gedcom::export_string(db).into_bytes()),
-            "xml" => (format!("{base}.gramps.xml"), gramps_xml::export_string(db).into_bytes()),
-            "csv" => (format!("{base}.csv"), crate::tools::export_csv(db).into_bytes()),
-            "gpkg" => (format!("{base}.gpkg"), gramps_xml::export_gpkg(db)),
-            _ => (format!("{base}.gramps"), gramps_xml::export_gz(db)),
-        };
+        let ext = crate::io::EXPORT_KINDS.iter().find(|(k, _)| *k == kind).map(|(_, e)| *e).unwrap_or("gramps");
+        let name = format!("{base}.{ext}");
+        let bytes = crate::io::export_bytes(&self.db, kind, self.exp_private, self.exp_living);
         match platform::save_file(&name, bytes) {
             Ok((m, _)) => {
                 if kind == "gramps" {

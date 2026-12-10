@@ -178,7 +178,7 @@ impl KintreeApp {
             items.push((f.change, ic::USERS_THREE, PURPLE, self.db.family_label(f), "Familie".into(), Sel::Family(f.handle.clone())));
         }
         for e in self.db.events.values() {
-            items.push((e.change, types::event_icon(&e.etype), GREEN, format!("{} {}", types::event_label(&e.etype), e.date.display()), self.db.event_participants(&e.handle).join(", "), Sel::Event(e.handle.clone())));
+            items.push((e.change, crate::theme::event_icon(&e.etype), GREEN, format!("{} {}", types::event_label(&e.etype), e.date.display()), self.db.event_participants(&e.handle).join(", "), Sel::Event(e.handle.clone())));
         }
         for p in self.db.places.values() {
             items.push((p.change, ic::MAP_PIN, RED, self.db.place_title(&p.handle), crate::i18n::tr("Ort").into(), Sel::Place(p.handle.clone())));

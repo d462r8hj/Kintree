@@ -281,7 +281,7 @@ impl KintreeApp {
                                         continue;
                                     }
                                     if ui
-                                        .button(format!("{} {}", types::event_icon(t), label))
+                                        .button(format!("{} {}", crate::theme::event_icon(t), label))
                                         .clicked()
                                     {
                                         self.snapshot();
@@ -527,7 +527,7 @@ impl KintreeApp {
         let mut changed = false;
         ui.horizontal(|ui| {
             ui.label(
-                RichText::new(types::event_icon(&e.etype))
+                RichText::new(crate::theme::event_icon(&e.etype))
                     .size(16.0)
                     .color(GREEN),
             );
@@ -684,7 +684,7 @@ impl KintreeApp {
                     for (t, label, _, fam) in types::EVENT_TYPES {
                         if *fam
                             && ui
-                                .button(format!("{} {}", types::event_icon(t), label))
+                                .button(format!("{} {}", crate::theme::event_icon(t), label))
                                 .clicked()
                         {
                             self.snapshot();
@@ -704,7 +704,7 @@ impl KintreeApp {
         ui.label(
             RichText::new(format!(
                 "{} {}",
-                types::event_icon(&e.etype),
+                crate::theme::event_icon(&e.etype),
                 types::event_label(&e.etype)
             ))
             .font(semibold(15.0)),
