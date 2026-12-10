@@ -400,6 +400,7 @@ impl KintreeApp {
         #[cfg(target_os = "macos")]
         {
             app.menu = crate::mac_menu::MacMenu::install(&cc.egui_ctx);
+            crate::mac_open::set_context(&cc.egui_ctx);
         }
         app
     }
@@ -866,8 +867,13 @@ impl KintreeApp {
             .unwrap_or_default();
         match std::fs::read(path) {
             Ok(bytes) => {
-                if self.load_bytes(&name, &bytes) && name.to_lowercase().ends_with(".gramps") {
-                    self.db.path = Some(path.to_path_buf());
+                if self.load_bytes(&name, &bytes) {
+                    // a file the user opened replaces the welcome screen
+                    self.onboarding = None;
+                    self.onboarded = true;
+                    if name.to_lowercase().ends_with(".gramps") {
+                        self.db.path = Some(path.to_path_buf());
+                    }
                 }
             }
             Err(e) => self.notify(crate::tf!("Konnte „{}“ nicht öffnen: {}", name, e), false),
@@ -1528,6 +1534,10 @@ impl KintreeApp {
             }
             let picked = platform::take_picked();
             if let Some(path) = picked {
+                self.load_path(&path);
+            }
+            #[cfg(target_os = "macos")]
+            if let Some(path) = crate::mac_open::take() {
                 self.load_path(&path);
             }
         }

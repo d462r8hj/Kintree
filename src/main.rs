@@ -3,16 +3,5 @@
 
 fn main() -> eframe::Result {
     env_logger::init();
-    eframe::run_native(
-        kintree::APP_NAME,
-        kintree::native_options(),
-        Box::new(|cc| {
-            let mut app = kintree::KintreeApp::new(cc);
-            if let Some(path) = std::env::args_os().nth(1) {
-                app.load_path(std::path::Path::new(&path));
-            }
-            Ok(Box::new(app))
-        }),
-    )
+    kintree::run()
 }
-

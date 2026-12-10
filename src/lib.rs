@@ -12,6 +12,8 @@ pub mod i18n;
 pub mod i18n_en;
 #[cfg(target_os = "macos")]
 mod mac_menu;
+#[cfg(target_os = "macos")]
+mod mac_open;
 pub mod model;
 pub mod platform;
 pub mod sample;
@@ -40,6 +42,30 @@ pub fn native_options() -> eframe::NativeOptions {
         viewport,
         ..Default::default()
     }
+}
+
+/// Desktop entry point: runs the app until its window is closed.
+#[cfg(not(target_os = "android"))]
+pub fn run() -> eframe::Result {
+    let creator: eframe::AppCreator<'static> = Box::new(|cc| {
+        let mut app = KintreeApp::new(cc);
+        if let Some(path) = std::env::args_os().nth(1) {
+            app.load_path(std::path::Path::new(&path));
+        }
+        Ok(Box::new(app))
+    });
+
+    // macOS needs a hook between creating and running the event loop (see mac_open).
+    #[cfg(target_os = "macos")]
+    {
+        let event_loop = winit::event_loop::EventLoop::<eframe::UserEvent>::with_user_event().build()?;
+        mac_open::install();
+        let mut app = eframe::create_native(APP_NAME, native_options(), creator, &event_loop);
+        event_loop.run_app(&mut app)?;
+        Ok(())
+    }
+    #[cfg(not(target_os = "macos"))]
+    eframe::run_native(APP_NAME, native_options(), creator)
 }
 
 // ---------------------------------------------------------------- android entry
