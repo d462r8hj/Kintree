@@ -10,7 +10,9 @@ keywords = ["genealogy", "family-tree", "gramps", "gedcom", "egui"]
 categories = ["gui"]
 
 [workspace]
-members = [".", "core"]
+members = [".", "core", "linux"]
+# the GTK app (linux/) needs GTK 4 and libadwaita: build it on Linux with `cargo build -p kintree-gtk`
+default-members = [".", "core"]
 
 [lib]
 crate-type = ["cdylib", "rlib"]

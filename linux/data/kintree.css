@@ -1,0 +1,13 @@
+/* Kintree-specific styles on top of the design system sheet. */
+.initials { border-radius: 9999px; }
+.initials.gender-m { background-color: #4A7FB0; color: white; }
+.initials.gender-f { background-color: #B0577A; color: white; }
+.initials.gender-u { background-color: #7A7F87; color: white; }
+.person-box { padding: 6px 10px 6px 8px; }
+.stripe { min-width: 4px; border-radius: 2px; }
+.stripe.gender-m { background-color: #4A7FB0; }
+.stripe.gender-f { background-color: #B0577A; }
+.stripe.gender-u { background-color: #7A7F87; }
+.pill { padding: 2px 10px; border-radius: 999px; background-color: alpha(currentColor, 0.08); font-size: 0.85em; }
+.pill.accent { background-color: alpha(@accent_bg_color, 0.18); color: @accent_color; }
+.stat-number { font-size: 1.4em; font-weight: 700; }

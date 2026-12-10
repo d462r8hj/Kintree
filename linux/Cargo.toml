@@ -1,0 +1,18 @@
+[package]
+name = "kintree-gtk"
+version = "0.2.0"
+edition = "2021"
+description = "Kintree for Linux: GTK 4 / libadwaita front end on kintree-core"
+license = "MIT"
+repository = "https://github.com/d462r8hj/Kintree"
+
+[[bin]]
+name = "kintree-gtk"
+path = "src/main.rs"
+
+[dependencies]
+kintree-core = { path = "../core" }
+gtk = { package = "gtk4", version = "0.11", features = ["gnome_46"] }
+adw = { package = "libadwaita", version = "0.9", features = ["v1_5"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"

@@ -43,7 +43,8 @@ An early Windows build (MSI installer or ZIP with `Kintree.exe`, unsigned) is at
 | Windows (egui, portable) | `powershell -ExecutionPolicy Bypass -File build-windows.ps1` (on Windows) | `dist-windows/Kintree-<version>-windows-x64.zip` |
 | Windows (native, WinUI 3) | `powershell -ExecutionPolicy Bypass -File windows\build.ps1` (see [windows/README.md](windows/README.md)) | `windows/Kintree/bin/…/Kintree.exe` |
 | Windows installer | `powershell -ExecutionPolicy Bypass -File build-msi.ps1` (needs [WiX 5](https://wixtoolset.org)) | `dist-windows/Kintree-<version>-windows-x64.msi` (native app) |
-| Linux | `cargo build --release` (on Linux) | `target/release/kintree` |
+| Linux (egui) | `cargo build --release` (on Linux) | `target/release/kintree` |
+| Linux (native, GTK 4 / libadwaita) | `cargo build -p kintree-gtk --release` (on Linux; needs GTK 4.14+ and libadwaita 1.5+) | `target/release/kintree-gtk` |
 | Android | `cargo apk build --release --lib` (Android NDK) | APK |
 
 Requirements: a recent stable Rust toolchain.
@@ -57,6 +58,8 @@ iOS is not officially supported by eframe yet.
   [docs/core-api.md](docs/core-api.md) and `core/include/kintree.h`).
 - `src/` – the egui app (macOS, Linux, Android, portable Windows build) on top of the core.
 - `windows/` – native Windows app (WinUI 3) on the core; the MSI installs this one.
+- `linux/` – native Linux app (GTK 4 / libadwaita, crate `kintree-gtk`) on the core; not part of the
+  default build, so macOS and Windows need no GTK.
 
 ## Tests
 
