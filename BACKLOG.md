@@ -15,7 +15,7 @@ git clone git@github.com:d462r8hj/Kintree.git && cd Kintree
 | Core `core/` (`kintree-core`): model, Gramps XML / gpkg / GEDCOM, tools, JSON interface `kt_call` | ✅ PR #6 (issue #1) – merge first |
 | egui app `src/` (all platforms, web, Android) | ✅ on the core; Linux build fixed (L0) |
 | Windows: WinUI 3 `windows/Kintree` | ✅ PR #7 (issue #2) – the reference for the other native apps |
-| macOS: SwiftUI | ❌ issue #3, on a Mac |
+| macOS: SwiftUI `macos/` | ✅ first version (11 Dec 2026): `macos/build.sh` → `dist-mac/swiftui/Kintree.app` (universal); open: DMG, decide whether it replaces the egui app on the Mac (issue #3) |
 | Linux: GTK 4 + libadwaita `linux/` | ✅ first version (11 Dec 2026), checked on the Steam Deck; open: L9, L11, L12 |
 
 For every native front end:

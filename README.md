@@ -40,6 +40,7 @@ An early Windows build (MSI installer or ZIP with `Kintree.exe`, unsigned) is at
 | Platform | Command | Result |
 |---|---|---|
 | macOS (Apple Silicon + Intel) | `bash build-mac.sh` | `dist-mac/Kintree.app`, `dist-mac/Kintree.dmg` |
+| macOS (native, SwiftUI) | `bash macos/build.sh` | `dist-mac/swiftui/Kintree.app` |
 | Windows (egui, portable) | `powershell -ExecutionPolicy Bypass -File build-windows.ps1` (on Windows) | `dist-windows/Kintree-<version>-windows-x64.zip` |
 | Windows (native, WinUI 3) | `powershell -ExecutionPolicy Bypass -File windows\build.ps1` (see [windows/README.md](windows/README.md)) | `windows/Kintree/bin/…/Kintree.exe` |
 | Windows installer | `powershell -ExecutionPolicy Bypass -File build-msi.ps1` (needs [WiX 5](https://wixtoolset.org)) | `dist-windows/Kintree-<version>-windows-x64.msi` (native app) |
@@ -56,6 +57,8 @@ iOS is not officially supported by eframe yet.
 - `core/` – crate `kintree-core`: data model, Gramps XML / `.gpkg` / GEDCOM, dates, relationship terms,
   clean-up tools. No user interface. Native front ends use its JSON interface (`kt_call`, see
   [docs/core-api.md](docs/core-api.md) and `core/include/kintree.h`).
+- `macos/` – the native macOS app (SwiftUI, macOS 15+) on `libkintree_core.a`; `--demo`, `--screenshot <file>`
+  with `KINTREE_VIEW` / `KINTREE_LANG`, `--check-texts` checks every text has an English version.
 - `src/` – the egui app (macOS, Linux, Android, portable Windows build) on top of the core.
 - `windows/` – native Windows app (WinUI 3) on the core; the MSI installs this one.
 - `linux/` – native Linux app (GTK 4 / libadwaita, crate `kintree-gtk`) on the core; not part of the

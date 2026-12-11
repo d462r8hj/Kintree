@@ -7,3 +7,4 @@ dist-windows/
 
 windows/Kintree/bin/
 windows/Kintree/obj/
+macos/.build/
